@@ -175,6 +175,45 @@ body {
   background:
     radial-gradient(circle at top left, var(--primary-soft), transparent 28rem),
     linear-gradient(135deg, var(--bg), var(--surface-strong));
+
+  /* Card design ("tonal lift"), shared with the Remember web app: no border; the fill lifts whatever the
+     gradient page is underneath, so a card is lighter than the page in every corner; depth at rest is
+     neutral shadow only; the accent glow is reserved for hover. Declared on body so each page's own
+     theme (body.theme-*) supplies --surface / --primary. */
+  --card-fill: color-mix(in srgb, var(--surface) 60%, transparent);
+  --card-fill-hover: color-mix(in srgb, color-mix(in srgb, var(--surface) 92%, var(--primary-soft)) 72%, transparent);
+  --card-edge: rgb(255 255 255 / 60%);
+  --card-shadow:
+    inset 0 1px 0 var(--card-edge),
+    0 1px 1px rgb(0 0 0 / 3.6%),
+    0 3px 6px -1px rgb(0 0 0 / 4.2%),
+    0 12px 24px -8px rgb(0 0 0 / 7.2%);
+  --card-shadow-hover:
+    inset 0 1px 0 var(--card-edge),
+    0 1rem 2.4rem rgb(0 0 0 / 8.4%),
+    0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent),
+    0 0 1.5rem color-mix(in srgb, var(--primary) 22%, transparent),
+    0 0 3.2rem color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    /* dark: a touch of the accent lifts the card; neutral shadows need about 2.4x the alpha to read at all */
+    --card-fill: color-mix(in srgb, var(--primary) 5%, transparent);
+    --card-fill-hover: color-mix(in srgb, var(--primary) 9%, transparent);
+    --card-edge: rgb(255 255 255 / 7%);
+    --card-shadow:
+      inset 0 1px 0 var(--card-edge),
+      0 1px 1px rgb(0 0 0 / 8.6%),
+      0 3px 6px -1px rgb(0 0 0 / 10.1%),
+      0 12px 24px -8px rgb(0 0 0 / 17.3%);
+    --card-shadow-hover:
+      inset 0 1px 0 var(--card-edge),
+      0 1rem 2.4rem rgb(0 0 0 / 20%),
+      0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent),
+      0 0 1.5rem color-mix(in srgb, var(--primary) 22%, transparent),
+      0 0 3.2rem color-mix(in srgb, var(--primary) 10%, transparent);
+  }
 }
 
 a {
@@ -721,30 +760,16 @@ h3 {
 
 .card,
 .content-card {
-  border: 1px solid var(--outline);
+  border: 1px solid transparent;
   border-radius: 1.5rem;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  box-shadow: var(--shadow);
+  background: var(--card-fill);
+  box-shadow: var(--card-shadow);
 }
 
 .content-card:hover {
-  border-color: color-mix(in srgb, var(--primary) 30%, var(--outline));
-  background: color-mix(in srgb, var(--surface) 96%, var(--primary-soft));
-  box-shadow:
-    0 0.8rem 2rem rgb(0 0 0 / 10%),
-    0 0 1rem color-mix(in srgb, var(--primary) 8%, transparent);
-  transform: translateY(-0.1rem);
-}
-
-a.content-card,
-.projects-section .card {
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--primary-soft) 32%, var(--surface)),
-      color-mix(in srgb, var(--surface) 96%, transparent) 48%,
-      color-mix(in srgb, var(--primary-soft) 16%, var(--surface))
-    );
+  background: var(--card-fill-hover);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-0.15rem);
 }
 
 .card {
@@ -802,12 +827,9 @@ a.content-card,
 
 .projects-section .card:hover,
 .projects-section .card:focus-visible {
-  border-color: color-mix(in srgb, var(--primary) 55%, var(--outline));
-  background: color-mix(in srgb, var(--surface) 96%, var(--primary-soft));
-  box-shadow:
-    0 1.35rem 3.5rem rgb(0 0 0 / 18%),
-    0 0 2rem color-mix(in srgb, var(--primary) 16%, transparent);
-  transform: translateY(-0.25rem);
+  background: var(--card-fill-hover);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-0.15rem);
 }
 
 .projects-section .card:hover::after,
@@ -868,22 +890,19 @@ a.content-card,
   width: min(100%, 49rem);
   margin-top: 1rem;
   padding: clamp(1.25rem, 3vw, 1.65rem);
-  border: 1px solid color-mix(in srgb, var(--outline) 82%, transparent);
+  border: 1px solid transparent;
   border-radius: 1.25rem;
   color: var(--text);
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
-  box-shadow: 0 0.7rem 1.8rem rgb(0 0 0 / 6%);
+  background: var(--card-fill);
+  box-shadow: var(--card-shadow);
   text-decoration: none;
 }
 
 .archive-card:hover,
 .archive-card:focus-visible {
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--outline));
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  box-shadow:
-    0 0.95rem 2.2rem rgb(0 0 0 / 9%),
-    0 0 1rem color-mix(in srgb, var(--primary) 5%, transparent);
-  transform: translateY(-0.1rem);
+  background: var(--card-fill-hover);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-0.15rem);
 }
 
 .archive-card h3 {
@@ -939,18 +958,16 @@ a.content-card,
 
 .feature-card {
   padding: 1.4rem;
-  border: 1px solid var(--outline);
+  border: 1px solid transparent;
   border-radius: 1.25rem;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: var(--card-fill);
+  box-shadow: var(--card-shadow);
 }
 
 .feature-card:hover {
-  border-color: color-mix(in srgb, var(--primary) 34%, var(--outline));
-  background: color-mix(in srgb, var(--surface) 95%, var(--primary-soft));
-  box-shadow:
-    0 0.9rem 2.2rem rgb(0 0 0 / 11%),
-    0 0 1.1rem color-mix(in srgb, var(--primary) 9%, transparent);
-  transform: translateY(-0.12rem);
+  background: var(--card-fill-hover);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-0.15rem);
 }
 
 .feature-card h3 {
@@ -1023,21 +1040,18 @@ a.content-card,
 
 .showcase-card {
   overflow: hidden;
-  border: 1px solid var(--outline);
+  border: 1px solid transparent;
   border-radius: 1.35rem;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  box-shadow: var(--shadow);
+  background: var(--card-fill);
+  box-shadow: var(--card-shadow);
   transition: var(--interactive-transition);
 }
 
 .showcase-card:hover,
 .showcase-card:focus-within {
-  border-color: color-mix(in srgb, var(--primary) 34%, var(--outline));
-  background: color-mix(in srgb, var(--surface) 94%, var(--primary-soft));
-  box-shadow:
-    0 1.1rem 2.8rem rgb(0 0 0 / 15%),
-    0 0 1.6rem color-mix(in srgb, var(--primary) 12%, transparent);
-  transform: translateY(-0.12rem);
+  background: var(--card-fill-hover);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-0.15rem);
 }
 
 .showcase-card.is-horizontal {
@@ -1261,9 +1275,7 @@ a.content-card,
   justify-content: space-between;
   gap: 1rem;
   margin-top: 1rem;
-  border-color: color-mix(in srgb, var(--primary) 34%, var(--outline));
   color: var(--text);
-  box-shadow: 0 0.15rem 0.45rem rgb(0 0 0 / 4%);
   text-decoration: none;
 }
 
@@ -1281,12 +1293,9 @@ a.featured-mention {
 
 a.featured-mention:hover,
 a.featured-mention:focus-visible {
-  border-color: color-mix(in srgb, var(--primary) 60%, var(--outline));
-  background: color-mix(in srgb, var(--surface) 94%, var(--primary-soft));
-  box-shadow:
-    0 1.35rem 3.4rem rgb(0 0 0 / 17%),
-    0 0 2rem color-mix(in srgb, var(--primary) 16%, transparent);
-  transform: translateY(-0.24rem);
+  background: var(--card-fill-hover);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-0.15rem);
 }
 
 .featured-mention-text {
@@ -1482,15 +1491,14 @@ a.featured-mention:focus-visible .featured-mention-logo {
   margin: 0;
   overflow: hidden;
   border-radius: 1.5rem;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  box-shadow: var(--shadow);
+  background: var(--card-fill);
+  box-shadow: var(--card-shadow);
 }
 
 .screenshot-card:hover {
-  box-shadow:
-    0 1.1rem 2.75rem rgb(0 0 0 / 14%),
-    0 0 1.6rem color-mix(in srgb, var(--primary) 12%, transparent);
-  transform: translateY(-0.18rem);
+  background: var(--card-fill-hover);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-0.15rem);
 }
 
 .screenshot-button {
@@ -1567,17 +1575,11 @@ a.featured-mention:focus-visible .featured-mention-logo {
 .screenshot-card figcaption {
   margin: 0;
   padding: 0.85rem 1rem 1rem;
-  border: 1px solid var(--outline);
-  border-top: 0;
+  border: 0;
   border-radius: 0 0 1.5rem 1.5rem;
   color: var(--muted);
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--primary-soft) 24%, var(--surface)),
-      color-mix(in srgb, var(--surface) 96%, transparent) 52%,
-      color-mix(in srgb, var(--primary-soft) 12%, var(--surface))
-    );
+  /* the caption strip sits on the card's own fill; a faint accent tint just separates it from the picture */
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
   font-size: 0.95rem;
 }
 
@@ -2175,6 +2177,7 @@ a.featured-mention:focus-visible .featured-mention-logo {
   }
 
   .screenshot-card:hover {
+    background: transparent;
     box-shadow: none;
     transform: none;
   }
