@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy Policy - Remember</title>
+  <title>Privacy Policy — Remember</title>
   <meta name="description" content="Privacy policy for the Remember Android app.">
-  <link rel="stylesheet" href="../../assets/style.css?v=6-20261130">
+  <link rel="stylesheet" href="../../assets/style.css?v=7-20261214">
   <script src="../../assets/site.js?v=3-20260512" defer></script>
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="apple-touch-icon" href="../logo.png">
@@ -17,6 +17,7 @@
       <a class="pill primary" href="../../remember/">Remember</a>
       <a class="pill" href="../../filepipe/">FilePipe</a>
       <a class="pill" href="../../obtainx/">ObtainX</a>
+      <a class="pill" href="../../tagshelf/">TagShelf</a>
       <a class="pill" href="../../awwsome-toolkit/">AWWsome Toolkit</a>
       <a class="pill archive-nav-link" href="../../archive/">Archive</a>
     </nav>
@@ -30,6 +31,7 @@
           <a href="../../remember/" aria-current="location">Remember</a>
           <a href="../../filepipe/">FilePipe</a>
           <a href="../../obtainx/">ObtainX</a>
+          <a href="../../tagshelf/">TagShelf</a>
           <a href="../../awwsome-toolkit/">AWWsome Toolkit</a>
           <a class="archive-nav-link" href="../../archive/">Archive</a>
         </nav>
@@ -37,7 +39,7 @@
     </details>
     <article class="content-card">
       <h1>Privacy Policy</h1>
-      <p class="meta">Last updated: November 24, 2026 | for App: Remember</p>
+      <p class="meta">Last updated: December 14, 2026 | for App: Remember</p>
 
       <h2>Summary</h2>
       <p>
@@ -54,7 +56,7 @@
         Android automatically backs up most app data through Google's backup service (Google One Backup) and during device-to-device transfers, depending on your Android version and Google account settings. This means your notes, reminders, tags, and app settings may be included in your Android backup without any action on your part.
       </p>
       <p>
-        The following are <strong>excluded</strong> from Android's automatic backup: images attached to notes, other file attachments, and backup ZIP files you export manually.
+        The following are <strong>excluded</strong> from Android's automatic backup: images attached to notes, other file attachments, local backup encryption key material, and backup files (<code>.zip</code> or encrypted <code>.enc</code>) you export manually.
       </p>
       <p>
         Automatic backup is handled entirely by Android and Google; the developer does not control what Google does with that data. You can turn off Android's automatic backup at any time in Android Settings → Google → Backup.
@@ -63,6 +65,9 @@
       <h2>Manual backup and import</h2>
       <p>
         You can export app data to a folder you choose, including cloud storage connected to your device. That data is handled by Android and the storage provider you select, not sent to a server run by the developer.
+      </p>
+      <p>
+        You can optionally enable zero-knowledge password encryption for Cloud, Local, or both backups, which saves backups as password-protected <code>.enc</code> files. Remember never stores your plaintext password — only a derived key wrapped locally with Android Keystore (excluded from exported settings and Android automatic backups) so automatic exports can run silently. Because encryption is zero-knowledge, neither the app nor the developer can recover a lost password or decrypt your backups without it.
       </p>
 
       <h2>Google user data and Google Tasks import</h2>
@@ -75,8 +80,8 @@
         When you choose <strong>Connect Google</strong>, Remember asks Google for these OAuth permissions:
       </p>
       <ul class="compact-list">
-        <li><strong>Google Tasks read-only access</strong> (<code>https://www.googleapis.com/auth/tasks.readonly</code>) - used to read your Google Tasks lists and tasks.</li>
-        <li><strong>Email address</strong> (<code>https://www.googleapis.com/auth/userinfo.email</code>) - used to identify the Google account you selected and show the connected account in the app.</li>
+        <li><strong>Google Tasks read-only access</strong> (<code>https://www.googleapis.com/auth/tasks.readonly</code>) — used to read your Google Tasks lists and tasks.</li>
+        <li><strong>Email address</strong> (<code>https://www.googleapis.com/auth/userinfo.email</code>) — used to identify the Google account you selected and show the connected account in the app.</li>
       </ul>
       <p>
         With that access, Remember reads only the Google Tasks data needed for the import screen: task list IDs and titles, task IDs, task titles, notes or descriptions, due dates, completed status and completion timestamps, parent or subtask relationships, ordering, and hidden or deleted status. Remember does not request access to Gmail, Google Drive, Google Calendar, Google Contacts, Google Photos, or any other Google service. Remember never requests permission to create, edit, or delete anything in Google Tasks.

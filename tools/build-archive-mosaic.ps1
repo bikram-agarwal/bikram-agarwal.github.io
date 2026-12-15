@@ -1,11 +1,11 @@
 param(
   [string]$OutputPath,
-  [int]$Columns = 4,
-  [int]$Rows = 3,
-  [int]$CellSize = 96,
-  [int]$Gap = 12,
+  [int]$Columns = 6,
+  [int]$Rows = 2,
+  [int]$CellSize = 160,
+  [int]$Gap = 18,
   [int]$Padding = 16,
-  [int]$CornerRadius = 18,
+  [int]$CornerRadius = 32,
   [string]$OverflowText = "+32"
 )
 
@@ -15,21 +15,21 @@ $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $mediaRoot = Join-Path $repoRoot "archive\media"
 
 if (-not $OutputPath) {
-  $OutputPath = Join-Path $mediaRoot "logo_grid.png"
+  $OutputPath = Join-Path $mediaRoot "logo_grid.webp"
 }
 
 $icons = @(
-  "logo_andios.png",
-  "logo_disk.png",
-  "logo_eclipse.png",
-  "logo_gadget.png",
-  "logo_mint.png",
-  "logo_rhombus.png",
-  "logo_ribbons.png",
-  "logo_shapes.png",
-  "logo_stack.png",
-  "logo_texty.png",
-  "logo_ubu.png"
+  "logo_andios",
+  "logo_disk",
+  "logo_eclipse",
+  "logo_gadget",
+  "logo_mint",
+  "logo_rhombus",
+  "logo_ribbons",
+  "logo_shapes",
+  "logo_stack",
+  "logo_texty",
+  "logo_ubu"
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -88,6 +88,23 @@ function Draw-ContainedImage {
   $Graphics.DrawImage($Image, $target)
 }
 
+function Resolve-IconSource {
+  param([string]$BaseName)
+
+  foreach ($ext in @(".png", ".webp")) {
+    $candidate = Join-Path $mediaRoot ($BaseName + $ext)
+    if (Test-Path -LiteralPath $candidate) {
+      return $candidate
+    }
+  }
+
+  throw "Missing icon source for: $BaseName"
+}
+
+$ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
+$magick = Get-Command magick -ErrorAction SilentlyContinue
+$tempFiles = [System.Collections.Generic.List[string]]::new()
+
 $width = ($Padding * 2) + ($Columns * $CellSize) + (($Columns - 1) * $Gap)
 $height = ($Padding * 2) + ($Rows * $CellSize) + (($Rows - 1) * $Gap)
 $bitmap = [System.Drawing.Bitmap]::new($width, $height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -98,10 +115,10 @@ try {
   $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
   $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-  $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
+  $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
 
   $overflowColor = [System.Drawing.Color]::FromArgb(120, 33, 26, 21)
-  $textColor = [System.Drawing.Color]::FromArgb(215, 242, 232, 223)
+  $textColor = [System.Drawing.Color]::FromArgb(220, 242, 232, 223)
 
   for ($index = 0; $index -lt ($Rows * $Columns); $index++) {
     $column = $index % $Columns
@@ -112,20 +129,28 @@ try {
     $isOverflowTile = $index -eq (($Rows * $Columns) - 1)
 
     if ($isOverflowTile) {
+      $badgeInset = [Math]::Round($CellSize * 0.06)
+      $badgeRect = [System.Drawing.RectangleF]::new(
+        $x + $badgeInset,
+        $y + $badgeInset,
+        $CellSize - ($badgeInset * 2),
+        $CellSize - ($badgeInset * 2)
+      )
       Draw-RoundedRectangle `
         -Graphics $graphics `
-        -Rectangle $tileRect `
+        -Rectangle $badgeRect `
         -Color $overflowColor `
         -Radius $CornerRadius
 
-      $font = [System.Drawing.Font]::new("Arial", 24, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+      $fontSize = [Math]::Round($CellSize * 0.275)
+      $font = [System.Drawing.Font]::new("Segoe UI", $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
       $brush = [System.Drawing.SolidBrush]::new($textColor)
       $format = [System.Drawing.StringFormat]::new()
       $format.Alignment = [System.Drawing.StringAlignment]::Center
       $format.LineAlignment = [System.Drawing.StringAlignment]::Center
 
       try {
-        $graphics.DrawString($OverflowText, $font, $brush, $tileRect, $format)
+        $graphics.DrawString($OverflowText, $font, $brush, $badgeRect, $format)
       } finally {
         $format.Dispose()
         $brush.Dispose()
@@ -135,14 +160,26 @@ try {
       continue
     }
 
-    $iconPath = Join-Path $mediaRoot $icons[$index]
-    if (-not (Test-Path -LiteralPath $iconPath)) {
-      throw "Missing icon source: $iconPath"
+    $iconPath = Resolve-IconSource -BaseName $icons[$index]
+    $loadPath = $iconPath
+
+    if ([IO.Path]::GetExtension($iconPath).ToLowerInvariant() -eq ".webp") {
+      $decodedPng = [IO.Path]::ChangeExtension([IO.Path]::GetTempFileName(), ".png")
+      $tempFiles.Add($decodedPng)
+      if ($ffmpeg) {
+        & $ffmpeg.Source -y -loglevel error -i $iconPath $decodedPng
+      } elseif ($magick) {
+        & $magick.Source $iconPath $decodedPng
+      } else {
+        throw "Decoding WebP icons requires ffmpeg or ImageMagick."
+      }
+      if ($LASTEXITCODE -ne 0) { throw "Failed to decode $iconPath" }
+      $loadPath = $decodedPng
     }
 
-    $image = [System.Drawing.Image]::FromFile($iconPath)
+    $image = [System.Drawing.Image]::FromFile($loadPath)
     try {
-      $iconInset = [Math]::Round($CellSize * 0.16)
+      $iconInset = [Math]::Round($CellSize * 0.08)
       $iconBounds = [System.Drawing.RectangleF]::new(
         $x + $iconInset,
         $y + $iconInset,
@@ -162,21 +199,29 @@ try {
 
   $extension = [IO.Path]::GetExtension($OutputPath).ToLowerInvariant()
   if ($extension -eq ".webp") {
-    $magick = Get-Command magick -ErrorAction SilentlyContinue
-    if (-not $magick) {
-      throw "Writing WebP requires ImageMagick. Use .png output or install magick."
-    }
-
     $tempPng = [IO.Path]::ChangeExtension([IO.Path]::GetTempFileName(), ".png")
+    $tempFiles.Add($tempPng)
     $bitmap.Save($tempPng, [System.Drawing.Imaging.ImageFormat]::Png)
-    & $magick.Source $tempPng $OutputPath
-    Remove-Item -LiteralPath $tempPng -Force
+
+    if ($ffmpeg) {
+      & $ffmpeg.Source -y -loglevel error -i $tempPng -c:v libwebp -quality 90 -compression_level 6 $OutputPath
+    } elseif ($magick) {
+      & $magick.Source $tempPng $OutputPath
+    } else {
+      throw "Writing WebP requires ffmpeg or ImageMagick."
+    }
+    if ($LASTEXITCODE -ne 0) { throw "Failed to encode $OutputPath" }
   } else {
     $bitmap.Save($OutputPath, [System.Drawing.Imaging.ImageFormat]::Png)
   }
 
-  Write-Host "Wrote $OutputPath"
+  Write-Host "Wrote $OutputPath ($($width)x$($height))"
 } finally {
   $graphics.Dispose()
   $bitmap.Dispose()
+  foreach ($tmp in $tempFiles) {
+    if (Test-Path -LiteralPath $tmp) {
+      Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+    }
+  }
 }

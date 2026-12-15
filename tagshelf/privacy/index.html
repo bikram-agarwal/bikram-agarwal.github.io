@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — TagShelf</title>
+  <meta name="description" content="Privacy policy for the TagShelf Windows app.">
+  <link rel="stylesheet" href="../../assets/style.css?v=7-20261214">
+  <script src="../../assets/site.js?v=3-20260512" defer></script>
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="apple-touch-icon" href="../logo.png">
+</head>
+<body class="theme-tagshelf">
+  <main class="site-shell">
+    <nav class="nav page-nav desktop-site-nav" aria-label="Site">
+      <a class="pill" href="../../">Home</a>
+      <a class="pill" href="../../remember/">Remember</a>
+      <a class="pill" href="../../filepipe/">FilePipe</a>
+      <a class="pill" href="../../obtainx/">ObtainX</a>
+      <a class="pill primary" href="../../tagshelf/">TagShelf</a>
+      <a class="pill" href="../../awwsome-toolkit/">AWWsome Toolkit</a>
+      <a class="pill archive-nav-link" href="../../archive/">Archive</a>
+    </nav>
+    <details class="mobile-site-menu">
+      <summary aria-label="Open site navigation">
+        <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      </summary>
+      <div class="mobile-menu-panel">
+        <nav class="mobile-menu-links" aria-label="Site menu">
+          <a href="../../">Home</a>
+          <a href="../../remember/">Remember</a>
+          <a href="../../filepipe/">FilePipe</a>
+          <a href="../../obtainx/">ObtainX</a>
+          <a href="../../tagshelf/" aria-current="location">TagShelf</a>
+          <a href="../../awwsome-toolkit/">AWWsome Toolkit</a>
+          <a class="archive-nav-link" href="../../archive/">Archive</a>
+        </nav>
+      </div>
+    </details>
+    <article class="content-card">
+      <h1>Privacy Policy</h1>
+      <p class="meta">Last updated: December 14, 2026 | for App: TagShelf</p>
+
+      <h2>Summary</h2>
+      <p>
+        TagShelf is a local-first Windows 11  media organizer designed so your photos, videos, tags, and ratings stay on your PC. The app does not require an account, does not make background network requests, and does not send your files or library metadata to any server. The developer does not collect analytics, run ads, or include crash-reporting or telemetry SDKs.
+      </p>
+
+      <h2>Data stored on your PC</h2>
+      <p>
+        Tags and star ratings you edit are embedded directly into the media files themselves using the Windows Property System and standard XMP metadata.
+      </p>
+      <p>
+        TagShelf also stores a local SQLite search index, thumbnail and comparison caches, layout preferences, and optional session state on your PC — in <code>%LocalAppData%\TagShelf</code> (for Installer and Microsoft Store builds) or in a local <code>Data\</code> folder next to <code>TagShelf.exe</code> (for Portable and Lite builds). The search index is a disposable local cache that can be deleted and rebuilt from your files at any time. Nothing is sent to the developer's servers.
+      </p>
+
+      <h2>File and folder access</h2>
+      <p>
+        TagShelf accesses only the media folders and files you explicitly add to your library or select in tools such as Compare Folders and Find Photo.
+      </p>
+      <ul class="compact-list">
+        <li><strong>Local indexing and editing</strong> — TagShelf reads media metadata, dimensions, thumbnails, and perceptual hashes locally on your PC, and writes tag/rating edits directly into files you modify.</li>
+        <li><strong>OneDrive awareness</strong> — TagShelf detects OneDrive online-only placeholder files and skips downloading them during library scans, folder comparisons, and visual searches. If you choose to write tags or ratings to an online-only file, Windows/OneDrive will download that file locally so metadata can be embedded.</li>
+        <li><strong>Safe deletions</strong> — Deleting files from TagShelf moves them to the Windows Recycle Bin rather than permanently erasing them.</li>
+      </ul>
+
+      <h2>Network access</h2>
+      <p>
+        TagShelf operates completely offline and makes no background network connections. The app only opens external web pages in your default browser when you explicitly click a link — such as the GitHub repository, bug report form, developer website, or Microsoft's Windows App Runtime download page in the Lite build.
+      </p>
+      <p>
+        If you install TagShelf through the Microsoft Store, Microsoft handles app distribution and updates under Microsoft's own privacy policy.
+      </p>
+
+      <h2>Diagnostic logs</h2>
+      <p>
+        TagShelf can maintain local diagnostic logs on your PC (with optional verbose logging in Settings) to record technical events, errors, and performance metrics for troubleshooting.
+      </p>
+      <p>
+        These logs are never sent anywhere automatically. If you choose to export diagnostic logs for a bug report, TagShelf scrubs personal paths and user-identifying information before export, and you choose whether and where to share the exported file. Log scrubbing is best-effort — please review exported logs before posting them publicly in case a sensitive filename, folder name, or tag slips through.
+      </p>
+
+      <h2>No analytics or tracking</h2>
+      <p>
+        The app does not include analytics, advertising, crash-reporting, or telemetry SDKs. The developer does not receive information about how you use the app.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        The app is not directed at children under 13, and the developer does not operate any service that collects personal information from children.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        This policy may be updated from time to time. The latest version will be published on this page.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        For privacy questions about TagShelf, use the <a href="https://github.com/bikram-agarwal/TagShelf/issues" target="_blank" rel="noopener">GitHub project</a> or the app store listing where you installed the app from.
+      </p>
+    </article>
+  </main>
+</body>
+</html>
