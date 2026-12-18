@@ -1,4 +1,129 @@
 (() => {
+  const storageKey = "site-theme";
+  const validModes = ["system", "light", "dark"];
+  const root = document.documentElement;
+
+  const readStoredMode = () => {
+    try {
+      const value = window.localStorage.getItem(storageKey);
+      return validModes.includes(value) ? value : "system";
+    } catch {
+      return "system";
+    }
+  };
+
+  const applyTheme = (mode) => {
+    const resolved = validModes.includes(mode) ? mode : "system";
+    if (resolved === "system") {
+      delete root.dataset.theme;
+    } else {
+      root.dataset.theme = resolved;
+    }
+
+    document.querySelectorAll(".theme-toggle-button").forEach((button) => {
+      const isSelected = button.dataset.themeMode === resolved;
+      button.setAttribute("aria-pressed", String(isSelected));
+    });
+  };
+
+  const setTheme = (mode) => {
+    const resolved = validModes.includes(mode) ? mode : "system";
+    try {
+      if (resolved === "system") {
+        window.localStorage.removeItem(storageKey);
+      } else {
+        window.localStorage.setItem(storageKey, resolved);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes.
+    }
+    applyTheme(resolved);
+  };
+
+  const themeOptions = [
+    {
+      mode: "system",
+      label: "System",
+      title: "Use system theme",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    },
+    {
+      mode: "light",
+      label: "Light",
+      title: "Light theme",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    },
+    {
+      mode: "dark",
+      label: "Dark",
+      title: "Dark theme",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+    },
+  ];
+
+  const createThemeToggle = ({ showLabels = false, extraClass = "" } = {}) => {
+    const group = document.createElement("div");
+    group.className = extraClass ? `theme-toggle ${extraClass}` : "theme-toggle";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", "Color theme");
+
+    themeOptions.forEach(({ mode, label, title, icon }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "theme-toggle-button";
+      button.dataset.themeMode = mode;
+      button.title = title;
+      button.setAttribute("aria-label", title);
+      button.setAttribute("aria-pressed", "false");
+      button.innerHTML = showLabels ? `${icon}<span>${label}</span>` : icon;
+      button.addEventListener("click", (event) => {
+        const isCollapsible = !group.classList.contains("mobile-theme-toggle");
+        const isNoHover = window.matchMedia("(hover: none)").matches;
+        if (isCollapsible && isNoHover && !group.classList.contains("is-open")) {
+          event.stopPropagation();
+          group.classList.add("is-open");
+          return;
+        }
+        setTheme(mode);
+        group.classList.remove("is-open");
+        button.blur();
+      });
+      group.append(button);
+    });
+
+    return group;
+  };
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.closest(".theme-toggle")) {
+      document.querySelectorAll(".theme-toggle.is-open").forEach((el) => el.classList.remove("is-open"));
+    }
+  });
+
+  const initialMode = readStoredMode();
+  applyTheme(initialMode);
+
+  const mobileMenuPanel = document.querySelector(".mobile-menu-panel");
+  const floatingClasses = mobileMenuPanel
+    ? "floating-theme-toggle has-mobile-menu"
+    : "floating-theme-toggle";
+  document.body.append(createThemeToggle({ extraClass: floatingClasses }));
+
+  if (mobileMenuPanel) {
+    mobileMenuPanel.append(createThemeToggle({ showLabels: true, extraClass: "mobile-theme-toggle" }));
+  }
+
+  applyTheme(initialMode);
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === storageKey) {
+      applyTheme(readStoredMode());
+    }
+  });
+})();
+
+(() => {
   const mobileMenus = Array.from(document.querySelectorAll(".mobile-site-menu"));
 
   if (!mobileMenus.length) {
@@ -20,8 +145,9 @@
       const clickedSummary = target.closest(".mobile-site-menu > summary");
       const clickedPanel = target.closest(".mobile-menu-panel");
       const clickedLinks = target.closest(".mobile-menu-links");
+      const clickedThemeToggle = target.closest(".theme-toggle");
 
-      if (clickedSummary || clickedLinks) {
+      if (clickedSummary || clickedLinks || clickedThemeToggle) {
         return;
       }
 
